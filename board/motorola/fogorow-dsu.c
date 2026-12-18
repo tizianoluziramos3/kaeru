@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "fogorow-dsu.h"
 
-#include <string.h>
+#include <lib/string.h>
 
 #define SECTOR 512u
 #define BLOCK 4096u
@@ -287,7 +287,8 @@ static bool read_installation(struct dsu_installation* installed,
 
 static bool replace_prefix(const struct fogorow_dsu_io* io, uint64_t offset,
                            const char* old, const char* replacement, size_t length) {
-    if (!io->read(io->context, expected_sector, offset, SECTOR) ||
+    if (length > sizeof(expected_sector) ||
+        !io->read(io->context, expected_sector, offset, SECTOR) ||
         memcmp(expected_sector, old, length))
         return false;
 
