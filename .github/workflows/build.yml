@@ -1,10 +1,10 @@
-name: Build all devices
+name: Build Fogorow
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
   workflow_dispatch:
 
 jobs:
@@ -12,12 +12,23 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
 
-    - name: Install build dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y build-essential gcc-arm-linux-gnueabihf
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gcc-arm-linux-gnueabihf
 
-    - name: Build all devices
-      run: bash .github/build-all.sh
+      - name: Build Fogorow
+        run: |
+          make fogorow_defconfig
+          make -j"$(nproc)"
+
+      - name: Upload Fogorow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaeru-fogorow
+          path: |
+            kaeru
+            stageone
+          if-no-files-found: error
