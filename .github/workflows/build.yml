@@ -1,4 +1,4 @@
-name: Build Fogorow
+name: Build Fogorow LK
 
 on:
   push:
@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: ["main"]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -17,18 +20,28 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential gcc-arm-linux-gnueabihf
+          sudo apt-get install -y build-essential gcc-arm-linux-gnueabihf python3-venv
 
-      - name: Build Fogorow
+      - name: Download and verify stock LK
         run: |
-          make fogorow_defconfig
-          make -j"$(nproc)"
+          curl -fLsS --retry 3 \
+            https://raw.githubusercontent.com/moto-fogorow/documentation/151d1447bfe20428a84458e074798bb654f7f748/static/modding/stock_lk/lk-UTA34.82-97.bin \
+            -o "$RUNNER_TEMP/lk-UTA34.82-97.bin"
 
-      - name: Upload Fogorow artifact
+          printf '%s  %s\n' \
+            b6af94aa784d53d1d585ebd9667d0c35b69202180212f10471249e1476c7bd9d \
+            "$RUNNER_TEMP/lk-UTA34.82-97.bin" | sha256sum --check
+
+      - name: Build Fogorow LK image
+        run: |
+          python3 -m venv "$RUNNER_TEMP/kaeru-venv"
+          source "$RUNNER_TEMP/kaeru-venv/bin/activate"
+          python -m pip install -r utils/requirements.txt
+          bash build.sh fogorow "$RUNNER_TEMP/lk-UTA34.82-97.bin"
+
+      - name: Upload Fogorow LK image
         uses: actions/upload-artifact@v4
         with:
-          name: kaeru-fogorow
-          path: |
-            kaeru
-            stageone
+          name: kaeru-fogorow-UTA34.82-97
+          path: fogorow-kaeru.bin
           if-no-files-found: error
