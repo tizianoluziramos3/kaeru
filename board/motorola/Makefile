@@ -1,5 +1,5 @@
 lib-$(CONFIG_MOTOROLA_PENANGF) += motorola/board-penangf.o
-lib-$(CONFIG_MOTOROLA_FOGOROW) += motorola/board-fogorow.o
+lib-$(CONFIG_MOTOROLA_FOGOROW) += motorola/board-fogorow.o motorola/fogorow-boot-menu.o motorola/fogorow-dsu.o
 lib-$(CONFIG_MOTOROLA_LAMU) += motorola/board-lamu.o
 lib-$(CONFIG_MOTOROLA_LAMULG) += motorola/board-lamu.o
 lib-$(CONFIG_MOTOROLA_BORAGO) += motorola/board-borag.o

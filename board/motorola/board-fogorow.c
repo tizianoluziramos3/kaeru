@@ -6,6 +6,8 @@
 
 #include <board_ops.h>
 
+#include "fogorow-boot-menu.h"
+
 #define VOLUME_UP 0
 #define VOLUME_DOWN 17
 
@@ -138,6 +140,7 @@ FASTBOOT_CMD(bldr_spoof, "oem bldr_spoof", cmd_spoof_bootloader_lock, 0);
 
 void board_early_init(void) {
     printf("Entering early init for Motorola G24\n");
+    fogorow_boot_menu_init();
 
     // The default flash and erase commands perform no safety checks, allowing
     // writes to critical partitions, like the Preloader, which can easily brick
@@ -253,4 +256,6 @@ void board_late_init(void) {
     // relevant update function directly. This ensures the mode is turned off,
     // even if it was set by another part of the bootloader.
     ((int (*)(int, int))(0x4C434E14 | 1))(0, 0);
+
+    fogorow_boot_menu_show();
 }
